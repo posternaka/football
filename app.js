@@ -280,10 +280,18 @@
     name.className = 'player-name';
     name.textContent = player.name;
 
-    const rating = document.createElement('span');
-    rating.className = `rating-badge rating-badge--${player.rating}`;
-    rating.textContent = String(player.rating);
-    rating.title = `Уровень ${player.rating} из 5`;
+    const rating = document.createElement('select');
+    rating.className = `rating-select rating-select--${player.rating}`;
+    rating.dataset.rate = player.id;
+    rating.setAttribute('aria-label', `Уровень ${player.name}`);
+    rating.title = `Уровень ${player.rating} из 5 — нажми, чтобы изменить`;
+    for (let value = MIN_RATING; value <= MAX_RATING; value += 1) {
+      const option = document.createElement('option');
+      option.value = String(value);
+      option.textContent = String(value);
+      option.selected = value === player.rating;
+      rating.append(option);
+    }
 
     const remove = document.createElement('button');
     remove.type = 'button';
@@ -559,6 +567,24 @@
     runAction((current) => {
       if (!current.players.some((p) => p.id === id)) return null;
       return { ...current, players: current.players.filter((p) => p.id !== id), draw: null };
+    });
+  });
+
+  els.playersList.addEventListener('change', (event) => {
+    const select = event.target.closest('[data-rate]');
+    if (!select) return;
+    const { rate: id } = select.dataset;
+    const rating = normalizeRating(select.value);
+    const current = state.players.find((p) => p.id === id);
+    if (!current || current.rating === rating) return;
+    runAction((latest) => {
+      const target = latest.players.find((p) => p.id === id);
+      if (!target || target.rating === rating) return null;
+      return {
+        ...latest,
+        players: latest.players.map((p) => (p.id === id ? { ...p, rating } : p)),
+        draw: null,
+      };
     });
   });
 

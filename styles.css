@@ -439,6 +439,62 @@ body::before {
   color: #0f7a3d;
 }
 
+.rating-select {
+  flex: none;
+  height: 34px;
+  min-width: 46px;
+  padding: 0 20px 0 10px;
+  border: none;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: #e9efec;
+  color: #4b635a;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b7d76' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 7px center;
+  background-size: 9px 6px;
+  transition: box-shadow 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.rating-select:hover {
+  box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.08);
+}
+
+.rating-select:focus-visible {
+  outline: 2.5px solid #22c55e;
+  outline-offset: 1px;
+}
+
+.rating-select--1 {
+  background-color: #fdecec;
+  color: #b91c1c;
+}
+
+.rating-select--2 {
+  background-color: #fef1e2;
+  color: #c2410c;
+}
+
+.rating-select--3 {
+  background-color: #eef2f0;
+  color: #4b635a;
+}
+
+.rating-select--4 {
+  background-color: #e6f7ec;
+  color: #15803d;
+}
+
+.rating-select--5 {
+  background-color: #d6f3e1;
+  color: #0f7a3d;
+}
+
 .remove-btn {
   flex: none;
   width: 36px;
