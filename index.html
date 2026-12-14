@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c3327">
+  <meta name="description" content="Запись на понедельничный футбол и жеребьёвка по командам">
+  <title>Футбол по понедельникам</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23fff' stroke='%2316a34a' stroke-width='2'/%3E%3Cpath d='M16 9l5 3.6-1.9 5.9h-6.2L11 12.6z' fill='%2316a34a'/%3E%3Cpath d='M16 2v7M4.5 11.5l6.5 1.1M27.5 11.5L21 12.6M9 26.5l4.1-5.9M23 26.5l-4.1-5.9' stroke='%2316a34a' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <span class="hero-pill" id="resetPill">обнуление через —</span>
+      <h1>Футбол по&nbsp;понедельникам</h1>
+      <p class="hero-date" id="gameDate"></p>
+    </header>
+
+    <div class="banner" id="connectionBanner" hidden>Нет связи со списком. Пробуем переподключиться…</div>
+
+    <section class="card" id="registrationView" aria-label="Запись на игру">
+      <div class="card-head">
+        <div>
+          <div class="card-label">Записались</div>
+          <div class="count"><span id="count">0</span><span class="count-total" id="countTotal"> / 15</span></div>
+        </div>
+        <span class="status-chip is-waiting" id="statusChip">Мало игроков</span>
+      </div>
+
+      <div class="progress" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <p class="status-hint" id="statusHint"></p>
+
+      <form class="add-form" id="addForm" autocomplete="off">
+        <input class="add-input" id="nameInput" type="text" name="name" maxlength="30" placeholder="Имя игрока" aria-label="Имя игрока" enterkeyhint="done">
+        <button class="btn btn-add" id="addBtn" type="submit">Записаться</button>
+      </form>
+      <p class="form-note">Можно вписать себя или друга. Удалить можно любого — крестиком.</p>
+
+      <ul class="players" id="playersList" aria-live="polite"></ul>
+      <p class="empty" id="emptyHint" hidden>Пока никого нет. Впиши первого!</p>
+
+      <div class="start-block">
+        <button class="btn btn-primary" id="startBtn" type="button" disabled>Начать игру</button>
+        <p class="start-note" id="startNote"></p>
+      </div>
+    </section>
+
+    <section class="card draw-card" id="drawView" aria-label="Составы команд" hidden>
+      <div class="draw-head">
+        <h2>Жеребьёвка готова</h2>
+        <p class="draw-summary" id="drawSummary"></p>
+      </div>
+      <div class="teams" id="teamsList"></div>
+      <div class="draw-actions">
+        <button class="btn btn-primary" id="reshuffleBtn" type="button">Перемешать заново</button>
+        <button class="btn btn-ghost" id="resetDrawBtn" type="button">Сбросить результат</button>
+        <p class="reset-note">«Сбросить результат» вернёт список игроков — состав не потеряется.</p>
+      </div>
+    </section>
+
+    <footer class="footer">Список обнуляется каждую пятницу в 10:00 по Москве</footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
