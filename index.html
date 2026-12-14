@@ -32,10 +32,23 @@
       <p class="status-hint" id="statusHint"></p>
 
       <form class="add-form" id="addForm" autocomplete="off">
-        <input class="add-input" id="nameInput" type="text" name="name" maxlength="30" placeholder="Имя игрока" aria-label="Имя игрока" enterkeyhint="done">
+        <input class="add-input" id="nameInput" type="text" name="name" maxlength="30" placeholder="Имя или ник" aria-label="Имя или ник" enterkeyhint="done">
+        <div class="rating-block">
+          <div class="rating-head">
+            <span class="rating-title">Твой уровень игры</span>
+            <span class="rating-hint" id="ratingHint">1 — новичок, 5 — сильный</span>
+          </div>
+          <div class="rating-options" id="ratingOptions" role="radiogroup" aria-label="Уровень игры от 1 до 5">
+            <button type="button" class="rating-option" data-rating="1" role="radio" aria-checked="false">1</button>
+            <button type="button" class="rating-option" data-rating="2" role="radio" aria-checked="false">2</button>
+            <button type="button" class="rating-option" data-rating="3" role="radio" aria-checked="false">3</button>
+            <button type="button" class="rating-option" data-rating="4" role="radio" aria-checked="false">4</button>
+            <button type="button" class="rating-option" data-rating="5" role="radio" aria-checked="false">5</button>
+          </div>
+        </div>
         <button class="btn btn-add" id="addBtn" type="submit">Записаться</button>
       </form>
-      <p class="form-note">Можно вписать себя или друга. Удалить можно любого — крестиком.</p>
+      <p class="form-note">Можно вписать себя или друга. Уровень от 1 до 5 нужен, чтобы команды получились равными по силе. Удалить можно любого — крестиком.</p>
 
       <ul class="players" id="playersList" aria-live="polite"></ul>
       <p class="empty" id="emptyHint" hidden>Пока никого нет. Впиши первого!</p>

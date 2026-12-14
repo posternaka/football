@@ -9,6 +9,16 @@
   const MIN_PLAYERS = 8;
   const MAX_PLAYERS_FOR_TWO_TEAMS = 12;
   const NAME_MAX_LENGTH = 30;
+  const DEFAULT_RATING = 3;
+  const MIN_RATING = 1;
+  const MAX_RATING = 5;
+  const RATING_LABELS = {
+    1: 'новичок',
+    2: 'любитель',
+    3: 'средний уровень',
+    4: 'уверенно играю',
+    5: 'сильный игрок',
+  };
   const POLL_INTERVAL_MS = 4000;
   const CLOCK_INTERVAL_MS = 30000;
 
@@ -30,6 +40,8 @@
     statusHint: document.getElementById('statusHint'),
     addForm: document.getElementById('addForm'),
     nameInput: document.getElementById('nameInput'),
+    ratingOptions: document.getElementById('ratingOptions'),
+    ratingHint: document.getElementById('ratingHint'),
     playersList: document.getElementById('playersList'),
     emptyHint: document.getElementById('emptyHint'),
     startBtn: document.getElementById('startBtn'),
@@ -85,6 +97,12 @@
     return { week, players: [], draw: null };
   }
 
+  function normalizeRating(value) {
+    const rating = Number(value);
+    if (!Number.isInteger(rating) || rating < MIN_RATING || rating > MAX_RATING) return DEFAULT_RATING;
+    return rating;
+  }
+
   function normalizeDraw(rawDraw, players) {
     if (!rawDraw || !Array.isArray(rawDraw.teams)) return null;
     const byId = new Map(players.map((p) => [p.id, p]));
@@ -97,7 +115,7 @@
         const player = byId.get(id);
         if (!player || used.has(id)) return null;
         used.add(id);
-        team.push({ id: player.id, name: player.name });
+        team.push({ id: player.id, name: player.name, rating: player.rating });
       }
       teams.push(team);
     }
@@ -115,7 +133,7 @@
         const name = p.name.trim();
         if (!name || seenIds.has(p.id)) continue;
         seenIds.add(p.id);
-        players.push({ id: p.id, name });
+        players.push({ id: p.id, name, rating: normalizeRating(p.rating) });
       }
     }
     return { week, players, draw: normalizeDraw(raw.draw, players) };
@@ -230,9 +248,9 @@
     if (count < MIN_PLAYERS) {
       els.startNote.textContent = `Кнопка станет активной, когда наберётся ${MIN_PLAYERS} человек.`;
     } else if (count <= MAX_PLAYERS_FOR_TWO_TEAMS) {
-      els.startNote.textContent = 'Игроки случайно разделятся на 2 команды.';
+      els.startNote.textContent = 'Разделим на 2 команды так, чтобы силы были равны.';
     } else {
-      els.startNote.textContent = 'Игроки случайно разделятся на 3 команды.';
+      els.startNote.textContent = 'Разделим на 3 команды так, чтобы силы были равны.';
     }
 
     const playersSig = JSON.stringify(players);
@@ -262,6 +280,11 @@
     name.className = 'player-name';
     name.textContent = player.name;
 
+    const rating = document.createElement('span');
+    rating.className = `rating-badge rating-badge--${player.rating}`;
+    rating.textContent = String(player.rating);
+    rating.title = `Уровень ${player.rating} из 5`;
+
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'remove-btn';
@@ -269,7 +292,7 @@
     remove.setAttribute('aria-label', `Удалить ${player.name}`);
     remove.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 
-    li.append(num, name, remove);
+    li.append(num, name, rating, remove);
     return li;
   }
 
@@ -278,9 +301,11 @@
     const total = teams.reduce((sum, team) => sum + team.length, 0);
     const sizes = teams.map((team) => team.length);
     const sameSize = sizes.every((size) => size === sizes[0]);
-    els.drawSummary.textContent = sameSize
+    const sums = teams.map((team) => team.reduce((acc, player) => acc + player.rating, 0));
+    const baseSummary = sameSize
       ? `${total} игроков · ${teams.length} команды по ${sizes[0]}`
       : `${total} игроков · ${teams.length} команды`;
+    els.drawSummary.textContent = `${baseSummary} · сила ${sums.join(' / ')}`;
 
     const drawSig = JSON.stringify(draw);
     if (drawSig === lastDrawSig) return;
@@ -298,17 +323,35 @@
       name.className = 'team-name';
       name.textContent = `Команда ${index + 1}`;
 
+      const stats = document.createElement('div');
+      stats.className = 'team-stats';
+
+      const meta = document.createElement('span');
+      meta.className = 'team-meta';
+      meta.textContent = `сила ${sums[index]}`;
+
       const count = document.createElement('span');
       count.className = 'team-count';
       count.textContent = String(team.length);
 
-      head.append(name, count);
+      stats.append(meta, count);
+      head.append(name, stats);
 
       const list = document.createElement('ol');
       list.className = 'team-players';
       for (const player of team) {
         const li = document.createElement('li');
-        li.textContent = player.name;
+
+        const playerName = document.createElement('span');
+        playerName.className = 'team-player-name';
+        playerName.textContent = player.name;
+
+        const badge = document.createElement('span');
+        badge.className = `rating-badge rating-badge--${player.rating}`;
+        badge.textContent = String(player.rating);
+        badge.title = `Уровень ${player.rating} из 5`;
+
+        li.append(playerName, badge);
         list.append(li);
       }
 
@@ -352,6 +395,29 @@
     return players.some((p) => p.name.toLocaleLowerCase('ru') === loweredName);
   }
 
+  // ---------- выбор уровня ----------
+
+  let selectedRating = null;
+
+  function updateRatingPicker() {
+    els.ratingOptions.querySelectorAll('[data-rating]').forEach((button) => {
+      const active = Number(button.dataset.rating) === selectedRating;
+      button.classList.toggle('is-selected', active);
+      button.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+    els.ratingHint.textContent = selectedRating
+      ? `${selectedRating} — ${RATING_LABELS[selectedRating]}`
+      : '1 — новичок, 5 — сильный';
+  }
+
+  els.ratingOptions.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-rating]');
+    if (!button) return;
+    selectedRating = Number(button.dataset.rating);
+    els.ratingOptions.classList.remove('is-invalid');
+    updateRatingPicker();
+  });
+
   async function runAction(transform, { optimistic = true, busyEl = null } = {}) {
     if (optimistic) {
       const preview = transform(cloneState(state));
@@ -376,28 +442,73 @@
     }
   }
 
-  function shuffled(items) {
-    const copy = [...items];
-    for (let i = copy.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
+  function getTeamSizes(count, teamCount) {
+    const base = Math.floor(count / teamCount);
+    const extra = count % teamCount;
+    return Array.from({ length: teamCount }, (_, t) => base + (t < extra ? 1 : 0));
   }
 
+  // Точный перебор разбиений (игроков не больше 15): ищем минимальную
+  // дисперсию сумм уровней, среди равных вариантов выбираем случайный
   function buildTeams(players) {
-    const teamCount = players.length <= MAX_PLAYERS_FOR_TWO_TEAMS ? 2 : 3;
-    const mixed = shuffled(players);
-    const base = Math.floor(mixed.length / teamCount);
-    const extra = mixed.length % teamCount;
-    const teams = [];
-    let cursor = 0;
-    for (let t = 0; t < teamCount; t += 1) {
-      const size = base + (t < extra ? 1 : 0);
-      teams.push(mixed.slice(cursor, cursor + size));
-      cursor += size;
+    const n = players.length;
+    const teamCount = n <= MAX_PLAYERS_FOR_TWO_TEAMS ? 2 : 3;
+    const sizes = getTeamSizes(n, teamCount);
+    const ratings = players.map((p) => p.rating);
+    const full = (1 << n) - 1;
+
+    const counts = new Uint8Array(1 << n);
+    const sums = new Uint16Array(1 << n);
+    for (let mask = 1; mask <= full; mask += 1) {
+      const lsb = mask & -mask;
+      const index = 31 - Math.clz32(lsb);
+      const prev = mask ^ lsb;
+      counts[mask] = counts[prev] + 1;
+      sums[mask] = sums[prev] + ratings[index];
     }
-    return teams;
+    const total = sums[full];
+
+    let bestCost = Infinity;
+    let bestCount = 0;
+    let bestMasks = null;
+
+    function consider(masks) {
+      let sumSquares = 0;
+      for (const mask of masks) sumSquares += sums[mask] * sums[mask];
+      const cost = teamCount * sumSquares - total * total;
+      if (cost < bestCost) {
+        bestCost = cost;
+        bestCount = 1;
+        bestMasks = masks;
+      } else if (cost === bestCost) {
+        bestCount += 1;
+        if (Math.random() < 1 / bestCount) bestMasks = masks;
+      }
+    }
+
+    if (teamCount === 2) {
+      for (let maskA = 1; maskA <= full; maskA += 1) {
+        if (counts[maskA] !== sizes[0]) continue;
+        consider([maskA, full ^ maskA]);
+      }
+    } else {
+      for (let maskA = 1; maskA <= full; maskA += 1) {
+        if (counts[maskA] !== sizes[0]) continue;
+        const rest = full ^ maskA;
+        for (let maskB = rest; maskB > 0; maskB = (maskB - 1) & rest) {
+          if (counts[maskB] !== sizes[1]) continue;
+          consider([maskA, maskB, rest ^ maskB]);
+        }
+      }
+    }
+
+    return bestMasks.map((mask) => {
+      const team = [];
+      for (let i = 0; i < n; i += 1) {
+        if (mask & (1 << i)) team.push(players[i]);
+      }
+      return team;
+    });
   }
 
   els.addForm.addEventListener('submit', (event) => {
@@ -421,9 +532,18 @@
       showToast(`Уже ${MAX_PLAYERS} человек — список заполнен`);
       return;
     }
-    const player = { id: makeId(state.players), name };
+    if (selectedRating === null) {
+      showToast('Выбери свой уровень от 1 до 5');
+      els.ratingOptions.classList.remove('is-invalid');
+      void els.ratingOptions.offsetWidth;
+      els.ratingOptions.classList.add('is-invalid');
+      return;
+    }
+    const player = { id: makeId(state.players), name, rating: selectedRating };
     els.nameInput.value = '';
     els.nameInput.focus();
+    selectedRating = null;
+    updateRatingPicker();
     runAction((current) => {
       if (current.players.length >= MAX_PLAYERS) return null;
       if (findDuplicate(current.players, lowered)) return null;
