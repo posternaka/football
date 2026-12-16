@@ -372,7 +372,7 @@ body::before {
 .player {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 7px 7px 7px 11px;
   border-radius: 14px;
   background: #f5f9f7;
@@ -775,6 +775,663 @@ body::before {
     opacity: 1;
     transform: none;
   }
+}
+
+/* ---------- комнаты: список ---------- */
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.1);
+  color: #d7f5e2;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.back-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.back-btn:focus-visible {
+  outline: 2.5px solid #4ade80;
+  outline-offset: 2px;
+}
+
+.rooms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.rooms-list .empty {
+  margin: 0;
+  border-color: rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.room-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 13px;
+  border: none;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(2, 16, 11, 0.22);
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.room-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 34px rgba(2, 16, 11, 0.28);
+}
+
+.room-card:active {
+  transform: scale(0.99);
+}
+
+.room-card:focus-visible {
+  outline: 2.5px solid #4ade80;
+  outline-offset: 2px;
+}
+
+.room-icon {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--room-color, #16a34a);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(2, 16, 11, 0.22);
+}
+
+.room-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.room-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.room-card-name {
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.room-card-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.room-arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: #9db0a8;
+}
+
+/* ---------- создание комнаты ---------- */
+
+.field-label {
+  display: block;
+  margin: 14px 2px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #33443d;
+}
+
+#createForm > .field-label:first-child {
+  margin-top: 0;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 10px;
+}
+
+.field-row .add-input {
+  width: 100%;
+}
+
+.select-input {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b7d76' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 10px 7px;
+  cursor: pointer;
+}
+
+.icon-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.icon-option {
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  border: 1.5px solid #e1eae6;
+  background: #f6faf8;
+  color: #4b635a;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.12s;
+}
+
+.icon-option:hover {
+  border-color: #b9d4c7;
+  background: #eef6f2;
+}
+
+.icon-option:active {
+  transform: scale(0.95);
+}
+
+.icon-option:focus-visible {
+  outline: 2.5px solid #22c55e;
+  outline-offset: 2px;
+}
+
+.icon-option.is-selected {
+  border-color: var(--green-dark);
+  background: var(--green-dark);
+  color: #fff;
+}
+
+.icon-option svg {
+  width: 22px;
+  height: 22px;
+}
+
+.color-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.color-option {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: var(--swatch);
+  box-shadow: 0 0 0 1.5px #e1eae6;
+  cursor: pointer;
+  transition: box-shadow 0.15s, transform 0.12s;
+}
+
+.color-option:hover {
+  transform: scale(1.06);
+}
+
+.color-option:focus-visible {
+  outline: 2.5px solid #22c55e;
+  outline-offset: 2px;
+}
+
+.color-option.is-selected {
+  box-shadow: 0 0 0 2.5px var(--green-dark);
+}
+
+.create-submit {
+  margin-top: 18px;
+}
+
+/* ---------- комната: шапка ---------- */
+
+.room-header {
+  padding: 6px 6px 20px;
+  color: #fff;
+}
+
+.room-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.room-top .back-btn {
+  margin-bottom: 0;
+}
+
+.room-actions {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.1);
+  color: #d7f5e2;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.12s;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.icon-btn:focus-visible {
+  outline: 2.5px solid #4ade80;
+  outline-offset: 2px;
+}
+
+.icon-btn--danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.3);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #fff;
+}
+
+.icon-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.room-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.room-title-text {
+  min-width: 0;
+}
+
+.room-title-row h1 {
+  margin: 0 0 3px;
+  font-size: clamp(23px, 6.4vw, 29px);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- вратарь ---------- */
+
+.gk-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  border: 1.5px solid #e1eae6;
+  background: #f6faf8;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.gk-toggle:hover {
+  border-color: #f0c36a;
+}
+
+.gk-toggle:focus-visible {
+  outline: 2.5px solid #22c55e;
+  outline-offset: 2px;
+}
+
+.gk-toggle.is-active {
+  border-color: #f59e0b;
+  background: #fff7e8;
+}
+
+.gk-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.gk-toggle-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #33443d;
+}
+
+.gk-toggle-sub {
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.gk-mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 38px;
+  height: 34px;
+  padding: 0 7px;
+  border-radius: 10px;
+  border: 1.5px dashed #cfdcd7;
+  background: transparent;
+  color: #a9b9b3;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+button.gk-mark {
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.12s;
+}
+
+button.gk-mark:hover {
+  border-color: #f59e0b;
+  color: #b45309;
+}
+
+button.gk-mark:active {
+  transform: scale(0.94);
+}
+
+button.gk-mark:focus-visible {
+  outline: 2.5px solid #22c55e;
+  outline-offset: 1px;
+}
+
+.gk-toggle.is-active .gk-mark,
+.gk-mark.is-active {
+  border: 1.5px solid #f59e0b;
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.gk-mark--static {
+  cursor: default;
+}
+
+.team-player-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.team-player-side .gk-mark {
+  height: 26px;
+  min-width: 32px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  padding: 0 6px;
+}
+
+/* ---------- сплэш, прелоадеры, спиннеры ---------- */
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background:
+    radial-gradient(900px 520px at 85% -10%, rgba(80, 200, 120, 0.28), transparent 60%),
+    linear-gradient(168deg, var(--bg-soft) 0%, var(--bg) 38%, var(--bg-deep) 100%);
+  transition: opacity 0.4s ease;
+}
+
+.splash.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash[hidden] {
+  display: none;
+}
+
+.splash-ball {
+  width: 68px;
+  height: 68px;
+  color: #eafff2;
+  animation: spin 1.15s linear infinite;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.35));
+}
+
+.splash-ball svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.splash-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+
+.splash-bar {
+  width: 210px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.splash-fill {
+  width: 6%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #34d399, #22c55e);
+  transition: width 0.3s ease;
+}
+
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.loader[hidden] {
+  display: none;
+}
+
+.loader-ball {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--green);
+  animation: spin 1s linear infinite;
+}
+
+.loader-ball svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.rooms-list .loader {
+  color: rgba(255, 255, 255, 0.75);
+  padding: 26px 12px;
+}
+
+.rooms-list .loader-ball {
+  width: 28px;
+  height: 28px;
+  color: #7ee2a8;
+}
+
+.btn-spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin-right: 8px;
+  vertical-align: -3px;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* ---------- новая игра ---------- */
+
+.new-game-btn {
+  width: 100%;
+  height: 50px;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  color: #ffdada;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.new-game-btn:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(248, 113, 113, 0.6);
+  color: #fff;
+}
+
+.new-game-btn[hidden] {
+  display: none;
+}
+
+/* ---------- модалка ---------- */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 16, 11, 0.62);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  padding: 22px 20px 18px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(2, 16, 11, 0.5);
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.modal.is-open .modal-card {
+  opacity: 1;
+  transform: none;
+}
+
+.modal-title {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.modal-text {
+  margin: 0 0 18px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.modal-actions .btn {
+  flex: 1;
+  width: auto;
+  height: 48px;
+  padding: 0 10px;
+  font-size: 14.5px;
+}
+
+.btn-danger {
+  border: none;
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: #fff;
+  box-shadow: 0 10px 22px rgba(220, 38, 38, 0.28);
+}
+
+.btn-danger:hover:not(:disabled) {
+  box-shadow: 0 12px 26px rgba(220, 38, 38, 0.36);
+}
+
+.btn-danger:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
 }
 
 @keyframes rise {
